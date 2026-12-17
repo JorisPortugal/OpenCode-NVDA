@@ -5,6 +5,7 @@
 # See the LICENSE file for the full license text.
 """OpenCode Desktop: progressive, virtualized timeline navigation for NVDA."""
 import os
+import time
 import traceback
 
 import api
@@ -47,6 +48,8 @@ class AppModule(appModuleHandler.AppModule):
         self._scrollPending = False
         self._prefetchBlocked = {-1: False, 1: False}
         self._generation = 0
+        self._refreshPending = False
+        self._boundaryRefreshNotBefore = 0.0
 
     def _role(self, name):
         return getattr(controlTypes.Role, name, None)
@@ -90,6 +93,14 @@ class AppModule(appModuleHandler.AppModule):
             return None
 
     def _children(self, obj):
+        # NVDA exposes the UIA control-view children as a list. Prefer that
+        # complete list; retain firstChild/next as a compatibility fallback.
+        try:
+            children = getattr(obj, "children", None)
+            if children is not None:
+                return list(children)[:self.MAX_CHILDREN_PER_NODE]
+        except Exception:
+            pass
         result = []
         try:
             child = obj.firstChild
@@ -417,6 +428,8 @@ class AppModule(appModuleHandler.AppModule):
         self._pendingStart = None
         self._scrollPending = False
         self._prefetchBlocked = {-1: False, 1: False}
+        self._refreshPending = False
+        self._boundaryRefreshNotBefore = 0.0
 
     def _setScrollPercent(self, percent):
         container = self._locateScrollContainer()
@@ -581,6 +594,19 @@ class AppModule(appModuleHandler.AppModule):
                 return True
         return False
 
+    def _refreshAtEnd(self, generation):
+        """Refresh newly rendered activity steps after the user reaches the end.
+
+        This is deliberately deferred out of the arrow-key handler. It is an
+        on-demand boundary refresh, not a timer or a scan on every key press.
+        """
+        if generation != self._generation:
+            return
+        self._refreshPending = False
+        if not self._navigationActive:
+            return
+        self._advanceAtEnd()
+
     def _advanceAtEnd(self):
         """At the logical end, only advance for genuinely newer content.
 
@@ -722,9 +748,17 @@ class AppModule(appModuleHandler.AppModule):
         if self._index is None:
             self._index = 0 if direction > 0 else len(self._items) - 1
 
-        # At the current end, Down must be instantaneous. Never scan the UIA
-        # tree or query the scroll pattern inside an arrow-key gesture.
+        # New OpenCode activity rows may appear after Alt+1 has built the
+        # initial snapshot. When the user reaches the logical end, schedule
+        # one bounded refresh outside this key handler. This lets the user
+        # follow "Working"/"Thinking" into its individual steps without
+        # reintroducing periodic polling or blocking every arrow press.
         if direction > 0 and self._index >= len(self._items) - 1:
+            now = time.monotonic()
+            if not self._refreshPending and now >= self._boundaryRefreshNotBefore:
+                self._refreshPending = True
+                self._boundaryRefreshNotBefore = now + 0.35
+                core.callLater(0, self._refreshAtEnd, self._generation)
             return
 
         target = self._index + direction

@@ -3,7 +3,7 @@
 Complemento experimental para melhorar a utilização do OpenCode Desktop com o leitor de ecrã NVDA.
 
 - Autor e responsável pelo projeto: Jorge Amaral.
-- Vers?o: 1.18.
+- Versão: 1.19.
 - Idioma principal: português europeu.
 - Documentação adicional: inglês e espanhol.
 
@@ -12,7 +12,8 @@ Complemento experimental para melhorar a utilização do OpenCode Desktop com o 
 - Alt+1: entra na cronologia e começa pelo primeiro elemento atualmente visível.
 - Alt+2: desloca a cronologia até à resposta mais recente e coloca o foco no botão «Copiar resposta».
 - Alt+3: coloca o foco no campo de escrita do OpenCode.
-- Setas para cima e para baixo: percorrem os elementos da cronologia.
+- Setas para cima e para baixo: percorrem os elementos da cronologia, incluindo os novos passos e resultados que vão surgindo durante uma atividade.
+- Ao chegar ao fim dos elementos disponíveis, uma nova pressão na seta para baixo solicita uma atualização da cronologia, sem sondagem periódica nem varrimento pesado a cada tecla.
 - Espaço: expande ou recolhe a atividade selecionada.
 - Shift+Tab: mantém o comportamento normal do NVDA e do OpenCode; não é intercetado pelo complemento.
 - NVDA+Ctrl+F12: cria um ficheiro de diagnóstico.
@@ -23,7 +24,7 @@ Quando o foco está no campo de escrita, as setas mantêm o comportamento normal
 
 Esta versão é experimental. O complemento utiliza a árvore de acessibilidade UI Automation disponibilizada pelo OpenCode Desktop. Alterações na estrutura da aplicação podem exigir adaptações.
 
-A navegação tenta carregar conteúdo adicional quando o utilizador se aproxima dos limites do conteúdo disponível. A deteção automática de novas respostas enquanto a navegação está parada não é garantida nesta versão.
+A navegação atualiza a cronologia por solicitação quando o utilizador chega ao último elemento disponível e continua a avançar. Esta atualização permite recolher novos passos e resultados de atividades em curso, sem sondagem periódica. A deteção automática enquanto a navegação está parada não é garantida nesta versão.
 
 A compilação do código e a integridade do pacote foram verificadas. Isso não substitui testes em diferentes versões do OpenCode e do NVDA.
 

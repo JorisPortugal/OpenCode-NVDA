@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="pt-PT"><head><meta charset="utf-8"><title>OpenCode NVDA 1.18</title></head><body>
-<h1>OpenCode NVDA 1.18</h1>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>OpenCode NVDA 1.19</title></head><body>
+<h1>OpenCode NVDA 1.19</h1>
 <p>Complemento experimental do NVDA que melhora a navegação por teclado e a leitura da cronologia do OpenCode Desktop.</p>
 <h2>Comandos</h2><ul>
 <li><strong>Alt+1:</strong> entra na cronologia e começa pelo primeiro elemento atualmente visível.</li>
@@ -13,8 +13,9 @@
 <li><strong>NVDA+Ctrl+F12:</strong> cria um ficheiro de diagnóstico na pasta «Transferências\opencode nvda».</li></ul>
 <h2>Utilização</h2><p>Para começar a ler, utiliza Alt+1. Percorre os elementos com as setas para cima e para baixo. Para ir diretamente ao fim da resposta mais recente, utiliza Alt+2. Para regressar ao campo onde escreves as instruções, utiliza Alt+3.</p>
 <p>Quando o foco está no campo de escrita, as setas mantêm o comportamento normal do OpenCode, incluindo a navegação pelo histórico de prompts. O complemento não deve substituir esse comportamento.</p>
+<h2>Atualização da atividade em curso</h2><p>Quando chegas ao último elemento atualmente disponível e continuas a avançar com a seta para baixo, o complemento atualiza a cronologia para procurar novos passos e resultados da atividade em curso. Esta atualização é feita apenas quando pedida, no limite da sequência, e não através de sondagem periódica nem de uma leitura pesada a cada tecla.</p>
 <h2>Notas e limitações</h2><p>O complemento foi desenvolvido para o OpenCode Desktop e utiliza a árvore de acessibilidade UI Automation disponibilizada pela aplicação. A estrutura da cronologia pode mudar entre versões do OpenCode, pelo que o funcionamento deve ser confirmado após atualizações importantes.</p>
-<p>A navegação mantém uma sequência dos elementos encontrados e procura carregar páginas adicionais quando o utilizador se aproxima dos limites do conteúdo disponível. A deteção automática de novas respostas enquanto a navegação está parada não é garantida nesta versão.</p>
+<p>O complemento mantém uma sequência dos elementos encontrados e atualiza-a quando o utilizador chega ao fim e continua a avançar. A deteção automática de novas respostas enquanto a navegação está parada não é garantida nesta versão.</p>
 <p>Esta versão é experimental. Foi verificada a compilação do código e a integridade do pacote, mas isso não substitui testes em diferentes versões do OpenCode e do NVDA.</p>
 <h2>Diagnóstico e apoio</h2><p>Se a navegação deixar de funcionar, reproduz o problema e utiliza NVDA+Ctrl+F12. O ficheiro de diagnóstico é guardado em «Transferências\opencode nvda» e pode ajudar a identificar alterações na árvore de acessibilidade.</p><p>Autor: Jorge Amaral.</p>
 <h2>Licença</h2><p>A versão 1.18 e as seguintes são distribuídas ao abrigo da GNU General Public License, versão 2 ou, à escolha de quem recebe o código, qualquer versão posterior (GPL-2.0-or-later). Autor original: Jorge Amaral. As versões modificadas devem preservar os avisos de autoria e licença, identificar as alterações e cumprir a GPL. A versão 1.17 e as anteriores foram publicadas sob MIT.</p>

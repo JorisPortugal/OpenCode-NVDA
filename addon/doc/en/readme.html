@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>OpenCode NVDA 1.18</title></head><body>
-<h1>OpenCode NVDA 1.18</h1><p>An experimental NVDA add-on that improves keyboard navigation and reading of the OpenCode Desktop conversation timeline.</p>
+<html lang="en"><head><meta charset="utf-8"><title>OpenCode NVDA 1.19</title></head><body>
+<h1>OpenCode NVDA 1.19</h1><p>An experimental NVDA add-on that improves keyboard navigation and reading of the OpenCode Desktop conversation timeline.</p>
 <h2>Commands</h2><ul>
 <li><strong>Alt+1:</strong> enters the timeline and starts at the first currently visible item.</li>
 <li><strong>Alt+2:</strong> scrolls the timeline to the latest response and places keyboard focus on the “Copy response” button, at the end of the response and before the input field.</li>
@@ -11,8 +11,9 @@
 <li><strong>NVDA+Ctrl+F12:</strong> creates a diagnostic file in the “Downloads\opencode nvda” folder.</li></ul>
 <h2>Using the add-on</h2><p>Press Alt+1 to start reading. Use the up and down arrows to move through the items. Press Alt+2 to jump to the end of the latest response. Press Alt+3 to return to the input field.</p>
 <p>When focus is in the input field, the arrow keys retain their normal OpenCode behaviour, including prompt history navigation. The add-on should not override this behaviour.</p>
+<h2>Refreshing ongoing activity</h2><p>When you reach the last currently available item and press Down again, the add-on refreshes the timeline to look for new steps and results from the ongoing activity. This refresh is requested only at the end of the sequence; it does not use periodic polling or perform a heavy scan on every key press.</p>
 <h2>Notes and limitations</h2><p>The add-on is designed for OpenCode Desktop and uses the UI Automation accessibility tree exposed by the application. The timeline structure may change between OpenCode releases, so behaviour should be checked after major updates.</p>
-<p>The add-on maintains a sequence of discovered items and attempts to load additional pages as the user approaches the available content boundaries. This version does not guarantee automatic detection of new responses while timeline navigation is idle.</p>
+<p>The add-on maintains a sequence of discovered items and refreshes it when the user reaches the end and continues navigating. Automatic detection of new responses while timeline navigation is idle is not guaranteed in this version.</p>
 <p>This release is experimental. The source code has been checked for compilation and the package for archive integrity, but these checks do not replace testing with different OpenCode and NVDA versions.</p>
 <h2>Diagnostics and support</h2><p>If navigation stops working, reproduce the issue and press NVDA+Ctrl+F12. The diagnostic file is saved in “Downloads\opencode nvda” and may help identify changes in the accessibility tree.</p><p>Author: Jorge Amaral.</p>
 <h2>License</h2><p>Version 1.18 and later are distributed under the GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later). Original author: Jorge Amaral. Modified versions must retain copyright and license notices, identify changes, and comply with the GPL. Version 1.17 and earlier were released under MIT.</p>

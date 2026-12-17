@@ -7,7 +7,7 @@ ADDON = ROOT / "addon"
 SOURCE = ADDON / "appModules" / "opencode-desktop.py"
 MANIFEST = ADDON / "manifest.ini"
 OUTPUT_DIR = ROOT / "dist"
-OUTPUT = OUTPUT_DIR / "opencodeNvda-1.18.nvda-addon"
+OUTPUT = OUTPUT_DIR / "opencodeNvda-1.19.nvda-addon"
 
 REQUIRED = {
     "LICENSE",
