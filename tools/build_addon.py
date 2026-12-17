@@ -7,9 +7,10 @@ ADDON = ROOT / "addon"
 SOURCE = ADDON / "appModules" / "opencode-desktop.py"
 MANIFEST = ADDON / "manifest.ini"
 OUTPUT_DIR = ROOT / "dist"
-OUTPUT = OUTPUT_DIR / "opencodeNvda-1.17.nvda-addon"
+OUTPUT = OUTPUT_DIR / "opencodeNvda-1.18.nvda-addon"
 
 REQUIRED = {
+    "LICENSE",
     "manifest.ini",
     "appModules/opencode-desktop.py",
     "doc/readme.html",
@@ -24,6 +25,7 @@ def main():
 
     OUTPUT_DIR.mkdir(exist_ok=True)
     with zipfile.ZipFile(OUTPUT, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.write(ROOT / "LICENSE", "LICENSE")
         archive.write(MANIFEST, "manifest.ini")
         archive.write(SOURCE, "appModules/opencode-desktop.py")
         for doc in sorted((ADDON / "doc").rglob("*")):

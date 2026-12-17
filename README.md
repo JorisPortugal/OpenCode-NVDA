@@ -3,7 +3,7 @@
 Complemento experimental para melhorar a utilização do OpenCode Desktop com o leitor de ecrã NVDA.
 
 - Autor e responsável pelo projeto: Jorge Amaral.
-- Versão: 1.17.
+- Vers?o: 1.18.
 - Idioma principal: português europeu.
 - Documentação adicional: inglês e espanhol.
 
@@ -35,11 +35,13 @@ A compilação do código e a integridade do pacote foram verificadas. Isso não
 
 ## Código-fonte e contribuições
 
-O código-fonte é disponibilizado para consulta, utilização e modificação ao abrigo da licença MIT.
+O código-fonte e as versões a partir da 1.18 são distribuídos ao abrigo da GNU General Public License, versão 2 ou, à escolha de quem recebe o código, qualquer versão posterior (GPL-2.0-or-later).
 
-Qualquer pessoa pode utilizar, modificar e redistribuir o projeto, desde que mantenha o aviso de direitos de autor de Jorge Amaral e inclua uma cópia da licença MIT, conforme os termos dessa licença. Para respeitar claramente o trabalho do autor original, recomenda-se também identificar as modificações efetuadas e não atribuir a Jorge Amaral alterações que não tenha realizado ou aprovado.
+Podes utilizar, estudar, modificar e redistribuir o projeto, incluindo comercialmente, desde que cumpras as condições da GPL: preservar os avisos de autoria e licença, indicar as alterações feitas e disponibilizar o código-fonte correspondente sob a mesma licença quando redistribuíres versões modificadas. A autoria original deve continuar atribuída a Jorge Amaral; alterações de terceiros não devem ser apresentadas como trabalho do autor original.
 
-Consulta o ficheiro [LICENSE](LICENSE) para conhecer os termos completos.
+A versão 1.17 e versões anteriores foram publicadas sob MIT. A alteração de licença aplica-se ao código e às novas versões a partir da 1.18; não altera retroativamente os termos das versões anteriormente distribuídas.
+
+Consulta o ficheiro [LICENSE](LICENSE) para conhecer os termos completos da GPL-2.0-or-later.
 
 ## Estrutura
 

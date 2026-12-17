@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Copyright (c) 2026 Jorge Amaral
-# Licensed under the MIT License. See the LICENSE file.
+# SPDX-License-Identifier: GPL-2.0-or-later
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later version.
+# See the LICENSE file for the full license text.
 """OpenCode Desktop: progressive, virtualized timeline navigation for NVDA."""
 import os
 import traceback
@@ -807,7 +809,7 @@ class AppModule(appModuleHandler.AppModule):
             except Exception:
                 focus_info = ["indisponível"]
             with open(path, "w", encoding="utf-8") as stream:
-                stream.write("OpenCode NVDA 1.16 - diagnóstico progressivo\n")
+                stream.write("OpenCode NVDA 1.18 - diagnóstico progressivo\n")
                 stream.write("Ancestrais do foco: %s\n" % " <- ".join(focus_info))
                 stream.write("Cronologia encontrada: %r\n" % (timeline is not None))
                 stream.write("Contentor de deslocamento: %r\n" % (
