@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.nvda-addon
+dist/
+*.log
+diagnostico_*.txt
+resultado_*.txt

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>OpenCode NVDA 1.17</title></head><body>
+<h1>OpenCode NVDA 1.17</h1><p>Complemento experimental para NVDA que mejora la navegación con teclado y la lectura de la cronología de conversaciones de OpenCode Desktop.</p>
+<h2>Comandos</h2><ul>
+<li><strong>Alt+1:</strong> entra en la cronología y comienza por el primer elemento actualmente visible.</li>
+<li><strong>Alt+2:</strong> desplaza la cronología hasta la respuesta más reciente y sitúa el foco del teclado en el botón «Copiar respuesta», al final de la respuesta y antes del campo de escritura.</li>
+<li><strong>Alt+3:</strong> sitúa el foco en el campo de escritura de OpenCode.</li>
+<li><strong>Flecha abajo:</strong> avanza al siguiente elemento de la cronología.</li><li><strong>Flecha arriba:</strong> retrocede al elemento anterior. Cuando es necesario, puede cargar contenido anterior.</li>
+<li><strong>Espacio:</strong> activa el botón de la actividad seleccionada y permite expandirla o contraerla.</li>
+<li><strong>Mayús+Tab:</strong> el complemento no intercepta esta combinación; se mantiene el comportamiento normal de NVDA y OpenCode.</li>
+<li><strong>NVDA+Ctrl+F12:</strong> crea un archivo de diagnóstico en la carpeta «Descargas\opencode nvda».</li></ul>
+<h2>Uso del complemento</h2><p>Pulsa Alt+1 para comenzar a leer. Utiliza las flechas arriba y abajo para recorrer los elementos. Pulsa Alt+2 para ir al final de la respuesta más reciente. Pulsa Alt+3 para volver al campo de escritura.</p>
+<p>Cuando el foco está en el campo de escritura, las flechas conservan el comportamiento habitual de OpenCode, incluida la navegación por el historial de prompts. El complemento no debe sustituir ese comportamiento.</p>
+<h2>Notas y limitaciones</h2><p>El complemento está diseñado para OpenCode Desktop y utiliza el árbol de accesibilidad UI Automation que proporciona la aplicación. La estructura de la cronología puede cambiar entre versiones de OpenCode, por lo que conviene comprobar su funcionamiento después de actualizaciones importantes.</p>
+<p>El complemento mantiene una secuencia de los elementos encontrados e intenta cargar páginas adicionales cuando el usuario se acerca a los límites del contenido disponible. Esta versión no garantiza la detección automática de nuevas respuestas mientras la navegación está inactiva.</p>
+<p>Esta versión es experimental. Se ha comprobado la compilación del código y la integridad del paquete, pero estas comprobaciones no sustituyen las pruebas con distintas versiones de OpenCode y NVDA.</p>
+<h2>Diagnóstico y asistencia</h2><p>Si la navegación deja de funcionar, reproduce el problema y pulsa NVDA+Ctrl+F12. El archivo de diagnóstico se guarda en «Descargas\opencode nvda» y puede ayudar a identificar cambios en el árbol de accesibilidad.</p><p>Autor: Jorge Amaral.</p>
+</body></html>
