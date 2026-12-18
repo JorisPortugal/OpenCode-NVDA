@@ -24,6 +24,7 @@ Estrutura do módulo:
 import base64
 import functools
 import hashlib
+import ipaddress
 import json
 import math
 import os
@@ -32,6 +33,7 @@ import sys
 import time
 import threading
 import traceback
+import urllib.parse
 
 import api
 import appModuleHandler
@@ -631,7 +633,32 @@ class OpenCodeAPI:
 				return base
 		return None
 
+	@staticmethod
+	def _is_loopback_url(base, allow_query=False):
+		"""Aceita apenas URLs HTTP cujo destino é inequivocamente local."""
+		try:
+			parsed = urllib.parse.urlsplit(str(base))
+			if parsed.scheme.lower() != "http":
+				return False
+			if parsed.username is not None or parsed.password is not None:
+				return False
+			if (parsed.query and not allow_query) or parsed.fragment:
+				return False
+			port = parsed.port
+			if port is not None and not (1 <= port <= 65535):
+				return False
+			host = (parsed.hostname or "").lower()
+			if not host:
+				return False
+			if host == "localhost":
+				return True
+			return ipaddress.ip_address(host).is_loopback
+		except (TypeError, ValueError, UnicodeError):
+			return False
+
 	def _probe(self, base, password):
+		if not self._is_loopback_url(base):
+			return False
 		try:
 			response = self._raw(base, password, "/api/session/active", timeout=3)
 			return response is not None
@@ -639,20 +666,28 @@ class OpenCodeAPI:
 			return False
 
 	def _raw(self, base, password, path, payload=None, timeout=FETCH_TIMEOUT):
-		"""Executa um pedido HTTP e devolve o texto da resposta (ou None)."""
+		"""Executa um pedido apenas para loopback, sem proxies nem redirecionamentos."""
 		import urllib.error
 		import urllib.request
+		if not self._is_loopback_url(base):
+			return None
 		url = base.rstrip("/") + path
+		if not self._is_loopback_url(url, allow_query=True):
+			return None
 		request = urllib.request.Request(url, method="GET" if payload is None else "POST")
-		request.add_header("Authorization", "Basic " + base64.b64encode(
-			("opencode:%s" % password).encode("utf-8")
-		).decode("ascii"))
+		request.add_header("Authorization", self._auth_header(password))
 		request.add_header("Accept", "application/json")
 		if payload is not None:
 			request.add_header("Content-Type", "application/json")
 			request.data = json.dumps(payload).encode("utf-8")
+		class _NoRedirect(urllib.request.HTTPRedirectHandler):
+			def redirect_request(self, req, fp, code, msg, headers, new_url):
+				return None
 		try:
-			with urllib.request.urlopen(request, timeout=timeout) as response:
+			opener = urllib.request.build_opener(
+				urllib.request.ProxyHandler({}), _NoRedirect()
+			)
+			with opener.open(request, timeout=timeout) as response:
 				return response.read().decode("utf-8", "replace")
 		except urllib.error.HTTPError:
 			return None

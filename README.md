@@ -11,7 +11,9 @@ meio do texto. Ao chegar a um botão, o NVDA anuncia o nome, o papel e o estado
 («Raciocínio, 16 segundos, botão, recolhido»); `Espaço` ou `Enter` expande ou
 recolhe o botão sem tirar o foco lógico da cronologia, e a seta para baixo
 seguinte lê imediatamente o primeiro parágrafo revelado. A **API** local do
-OpenCode continua a ser usada nos extras (`Alt+4`, `Alt+5`, `Alt+6`, `Alt+C`
+OpenCode só aceita endereços de loopback (127.0.0.1, localhost e ::1), sem
+proxies nem redirecionamentos HTTP, para impedir que as credenciais saiam da
+máquina. Continua a ser usada nos extras (`Alt+4`, `Alt+5`, `Alt+6`, `Alt+C`
 inativo) e como cronologia virtual de último recurso, a seguir ao instantâneo
 dos grupos UIA.
 
@@ -19,8 +21,9 @@ dos grupos UIA.
 
 - `addon/` — código-fonte do complemento (`appModules/opencode-desktop.py`),
   `manifest.ini` e documentação em `pt_PT`, `en` e `es`.
-- `tests/` — suite original (`test_addon.py`) e testes novos de botões
-  intercalados (`test_inline_buttons.py`).
+- `tests/` — testes funcionais (`test_addon.py`), de botões intercalados
+  (`test_inline_buttons.py`), segurança da API local (`test_api_security.py`)
+  e desempenho (`test_performance.py`).
 - `tools/build_addon.py` — valida sintaxe, gestos, manifest e UTF-8 e cria
   `dist/opencodeNvda-2.2.0.nvda-addon`.
 - `backup/reference-2.1.1/` — cópia da versão instalada usada como referência.
@@ -52,6 +55,7 @@ intercetados. Os testes cobrem a não interferência com a caixa de escrita.
 ```powershell
 python -X utf8 tests/test_addon.py
 python -X utf8 tests/test_inline_buttons.py
+python -X utf8 tests/test_api_security.py
 python -X utf8 tests/test_performance.py
 python -X utf8 tools/build_addon.py
 ```
