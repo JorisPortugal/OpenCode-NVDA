@@ -1,29 +1,136 @@
-<!doctype html>
-<html lang="pt-PT">
-<head><meta charset="utf-8"><title>OpenCode NVDA 1.18</title></head>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-PT">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>OpenCode NVDA 2.2.0</title>
+</head>
 <body>
-<h1>OpenCode NVDA 1.18</h1>
-<p>Complemento experimental do NVDA que melhora a navegação por teclado e a leitura da cronologia do OpenCode Desktop.</p>
+<h1>OpenCode NVDA 2.2.0 — cronologia acessível para o OpenCode Desktop</h1>
+
+<h2>O que mudou nesta versão</h2>
+<p>
+A versão 2.2.0 corrige a navegação pelos botões intercalados no texto da
+cronologia, como «Raciocínio 16s», «Compactada» ou «Executou 5 comandos». Estes
+botões passam a ser anunciados com nome, papel e estado e podem ser expandidos
+ou recolhidos com <code>Espaço</code> (ou <code>Enter</code>) sem tirar o foco
+lógico da cronologia. As setas continuam a percorrer o texto normalmente e
+passam pelos botões que surjam no início, no meio ou no fim das linhas. A
+versão 2.2.0 mantém a navegação UIA, o instantâneo dos grupos visíveis e a
+cronologia virtual pela API local que já existiam na versão 2.1.1, e acrescenta
+mensagens localizadas em português (pt_PT), inglês (en) e espanhol (es).
+</p>
+<p>
+A versão inicial 2.0.0 tinha um erro nos atalhos: <code>__gestures</code> usava
+valores como <code>"script_timelineStart"</code>, mas o NVDA acrescenta sempre o
+prefixo <code>script_</code>, pelo que procurava um método inexistente. Os
+valores atuais são nomes sem prefixo (<code>"timelineStart"</code>, …) e o
+validador do pacote rejeita valores começados por <code>script_</code>.
+</p>
+
+<h2>Como funciona</h2>
+<ol>
+<li><strong>UIA com TextInfo (preferido)</strong> — obtém um cursor de texto na
+cronologia (<code>timeline</code>) e expande-o para <code>UNIT_LINE</code> antes
+de validar ou falar cada linha. As setas percorrem as linhas com a fala do NVDA.
+Os botões intercalados compatíveis com <code>ExpandCollapsePattern</code> são
+descobertos de forma limitada e em cache (não há uma pesquisa da árvore a cada
+tecla). A posição dos botões é comparada com a geometria dos retângulos da linha
+atual para os inserir na ordem de leitura, mesmo quando estão entre linhas ou no
+meio de uma linha visual. Ao chegar a um botão, o NVDA anuncia algo como
+«Raciocínio, 16 segundos, botão, recolhido». <code>Espaço</code> ou
+<code>Enter</code> alterna o botão diretamente pelo padrão UIA, sem mudar o foco
+real nem abrir outra janela; o estado atualizado é anunciado. A seta para baixo
+seguinte lê imediatamente o primeiro parágrafo revelado, as setas percorrem esse
+conteúdo e depois o texto seguinte, e voltar ao botão permite recolhê-lo. Se o
+cursor estiver sobre texto normal, <code>Espaço</code> mantém o comportamento de
+compatibilidade para acionar um botão <code>trigger</code> sob a linha, se
+existir, e não faz nada se não existir.</li>
+<li><strong>Instantâneo dos grupos UIA (recurso)</strong> — se o TextInfo não
+devolver texto ou falhar, são recolhidos os grupos visíveis
+(<code>t-msg_*</code>, <code>th-msg_*</code>, <code>c-call-*</code>,
+<code>q-call-*</code>, <code>u-msg_*</code>, <code>tail-msg_*</code>) e os
+elementos legíveis. As setas percorrem esses itens; no fim é agendada uma
+atualização diferida com scroll. Neste modo, <code>Espaço</code> sobre um
+<code>trigger</code> mantém o comportamento anterior (focar e enviar espaço).
+<code>Alt+2</code> faz scroll até ao fim e escolhe o texto legível mais recente,
+nunca o botão «Copiar resposta».</li>
+<li><strong>Cronologia virtual pela API (último recurso)</strong> — se não
+houver cronologia UIA, texto nem itens visíveis, a conversa é carregada em
+segundo plano a partir do servidor local do OpenCode. A navegação passa a ser
+por itens (perguntas, raciocínio, ferramentas, respostas, erros, notas) e é
+atualizada a cada 1,5 s. No fim da cronologia e com o OpenCode em primeiro
+plano, os itens novos são anunciados; se estiveres a ler conteúdo antigo, a
+posição é preservada e os itens novos ficam contados. A sessão usada é a visível
+na janela ou a escolhida em <code>Alt+6</code>; nunca é escolhida sozinha a
+primeira sessão da lista.</li>
+</ol>
+
 <h2>Comandos</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Tecla</th><th>Ação</th></tr>
+<tr><td>Alt+1</td><td>Entra na cronologia UIA no primeiro item (ou no recurso de API). Se houver um botão antes da primeira linha de texto, o cursor lógico começa nesse botão.</td></tr>
+<tr><td>Alt+2</td><td>Vai para a resposta ou texto mais recente da cronologia.</td></tr>
+<tr><td>Alt+3</td><td>Sai da navegação e foca o campo de escrita do OpenCode.</td></tr>
+<tr><td>Alt+4</td><td>Abre uma caixa de diálogo acessível para escrever e enviar uma mensagem; depois acompanha a resposta.</td></tr>
+<tr><td>Alt+5</td><td>Apresenta o estado da sessão: agente, modelo, a trabalhar ou em espera, tokens, custo, versão e permissões pendentes.</td></tr>
+<tr><td>Alt+6</td><td>Lista as sessões recentes e permite focar uma delas na lista de abas.</td></tr>
+<tr><td>Alt+C</td><td>Com a navegação ativa, copia a linha ou o botão intercalado atual. Com a navegação inativa, copia a última resposta do assistente pela API.</td></tr>
+<tr><td>Seta abaixo / Seta acima</td><td>Percorre as linhas da cronologia UIA, os botões intercalados e o conteúdo expandido, os itens do instantâneo ou os itens da cronologia API.</td></tr>
+<tr><td>Home / End</td><td>Vai para o primeiro e para o último item ou linha.</td></tr>
+<tr><td>Enter</td><td>Sobre um botão intercalado, expande-o ou recolhe-o. Caso contrário, lê o texto completo do item ou da linha atual numa janela navegável, se for longo.</td></tr>
+<tr><td>Espaço</td><td>Na cronologia UIA, sobre um botão intercalado compatível, expande-o ou recolhe-o pelo <code>ExpandCollapsePattern</code> e anuncia o novo estado. Sobre texto normal mantém o acionamento de um <code>trigger</code> sob a linha, se existir. Na API, lê os detalhes do item (argumentos e resultado de ferramentas).</td></tr>
+<tr><td>Escape</td><td>Termina a navegação na cronologia e devolve as setas à aplicação.</td></tr>
+<tr><td>NVDA+Ctrl+F12</td><td>Cria um ficheiro de diagnóstico UIA e API em <code>Transferências\opencode nvda\diagnostico.txt</code>.</td></tr>
+</table>
+<p>
+As setas, <code>Home</code>, <code>End</code>, <code>Espaço</code>,
+<code>Enter</code> e <code>Escape</code> só são intercetados durante a
+navegação; fora dela seguem para a aplicação. A caixa de escrita, o histórico de
+mensagens e <code>Shift+Tab</code> não são intercetados.
+</p>
+
+<h2>Idiomas</h2>
+<p>
+As mensagens novas dos botões intercalados — papel, estados «recolhido»,
+«expandido», «parcialmente expandido», «não expansível», nomes como «Raciocínio»
+e avisos de erro — estão disponíveis em <code>pt_PT</code>, <code>en</code> e
+<code>es</code>, escolhidos pelo idioma da interface do NVDA. O português é o
+idioma predefinido.
+</p>
+
+<h2>Limitações conhecidas</h2>
 <ul>
-<li><strong>Alt+1:</strong> entra na cronologia e começa pelo primeiro elemento atualmente visível.</li>
-<li><strong>Alt+2:</strong> desloca a cronologia até à resposta mais recente e coloca o foco no botão «Copiar resposta», no fim da resposta e antes do campo de escrita.</li>
-<li><strong>Alt+3:</strong> coloca o foco no campo de escrita do OpenCode.</li>
-<li><strong>Seta para baixo:</strong> avança para o elemento seguinte da cronologia.</li>
-<li><strong>Seta para cima:</strong> recua para o elemento anterior. Quando necessário, permite carregar conteúdo anterior.</li>
-<li><strong>Espaço:</strong> ativa o botão da atividade selecionada, permitindo expandi-la ou recolhê-la.</li>
-<li><strong>Shift+Tab:</strong> não é intercetado pelo complemento; mantém o comportamento normal do NVDA e do OpenCode.</li>
-<li><strong>NVDA+Ctrl+F12:</strong> cria um ficheiro de diagnóstico na pasta «Transferências\opencode nvda».</li>
+<li>Só são reconhecidos como botões intercalados os elementos compatíveis com
+<code>ExpandCollapsePattern</code> que tenham geometria UIA válida. Botões sem
+esse padrão continuam a ser ignorados pela navegação de texto; se a geometria
+não estiver disponível, as setas mantêm a navegação nativa de linhas.</li>
+<li>O campo de escrita pode continuar sem ser exposto como texto editável aos
+leitores de ecrã. <code>Alt+3</code> foca-o para poderes escrever, mas o NVDA
+pode não ler o que escreves; <code>Alt+4</code> é a alternativa acessível para
+enviar mensagens.</li>
+<li>A API do servidor local devolve no máximo 200 mensagens por pedido.
+Conversas muito grandes são lidas em páginas sucessivas, até 2000 mensagens.</li>
+<li>Apenas texto, raciocínio e ferramentas são lidos. Anexos de imagem e
+ficheiros não são descritos.</li>
+<li>A estrutura UIA (<code>timeline</code>, <code>t-msg_*</code>,
+<code>prompt</code>) é interna da aplicação e pode mudar entre versões; nesse
+caso o complemento recorre ao instantâneo ou à API.</li>
+<li>Estrutura observada com o OpenCode Desktop 2.6.3 e o NVDA 2026.3.2. Outras
+versões podem exigir ajustes.</li>
 </ul>
-<h2>Utilização</h2>
-<p>Para começar a ler, utiliza Alt+1. Percorre os elementos com as setas para cima e para baixo. Para ir diretamente ao fim da resposta mais recente, utiliza Alt+2. Para regressar ao campo onde escreves as instruções, utiliza Alt+3.</p>
-<p>Quando o foco está no campo de escrita, as setas mantêm o comportamento normal do OpenCode, incluindo a navegação pelo histórico de prompts. O complemento não deve substituir esse comportamento.</p>
-<h2>Notas e limitações</h2>
-<p>O complemento foi desenvolvido para o OpenCode Desktop e utiliza a árvore de acessibilidade UI Automation disponibilizada pela aplicação. A estrutura da cronologia pode mudar entre versões do OpenCode, pelo que o funcionamento deve ser confirmado após atualizações importantes.</p>
-<p>A navegação mantém uma sequência dos elementos encontrados e procura carregar páginas adicionais quando o utilizador se aproxima dos limites do conteúdo disponível. A deteção automática de novas respostas enquanto a navegação está parada não é garantida nesta versão.</p>
-<p>Esta versão é experimental. Foi verificada a compilação do código e a integridade do pacote, mas isso não substitui testes em diferentes versões do OpenCode e do NVDA.</p>
-<h2>Diagnóstico e apoio</h2>
-<p>Se a navegação deixar de funcionar, reproduz o problema e utiliza NVDA+Ctrl+F12. O ficheiro de diagnóstico é guardado em «Transferências\opencode nvda» e pode ajudar a identificar alterações na árvore de acessibilidade.</p>
-<p>Autor: Jorge Amaral.</p>
-<h2>Licença</h2><p>A versão 1.18 e as seguintes são distribuídas ao abrigo da GNU General Public License, versão 2 ou, à escolha de quem recebe o código, qualquer versão posterior (GPL-2.0-or-later). Autor original: Jorge Amaral. As versões modificadas devem preservar os avisos de autoria e licença, identificar as alterações e cumprir a GPL. A versão 1.17 e as anteriores foram publicadas sob MIT.</p>
-</body></html>
+
+<h2>Privacidade e segurança</h2>
+<p>
+O complemento comunica apenas com <code>127.0.0.1</code> (o teu computador),
+usando a palavra-passe que o próprio OpenCode guarda no perfil do utilizador.
+Nenhum dado é enviado para a Internet.
+</p>
+
+<h2>Licença</h2>
+<p>
+GPL-2.0-or-later. Autoria original das versões 1.x: Jorge Amaral.
+As versões 2.x são uma reescrita da camada de acessibilidade assistida por IA.
+</p>
+</body>
+</html>

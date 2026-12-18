@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>OpenCode NVDA 2.0</title>
+</head>
+<body>
+<h1>OpenCode NVDA 2.0 — cronología accesible para OpenCode Desktop</h1>
+
+<h2>El problema de la versión inicial 2.0.0</h2>
+<p>
+Los atajos declarados en <code>__gestures</code> usaban valores como
+<code>"script_timelineStart"</code>. NVDA siempre añade el prefijo
+<code>script_</code> al valor de cada gesto, por lo que buscaba
+<code>script_script_timelineStart</code>, un método inexistente. Los atajos se
+registraban pero no hacían nada. Ahora los valores son los nombres sin prefijo
+(<code>"timelineStart"</code>, <code>"timelineEnd"</code>, …) y el validador
+del paquete rechaza cualquier valor que empiece por <code>script_</code>.
+</p>
+<p>
+Al contrario de lo que se pensaba, OpenCode Desktop 2.x expone la conversación
+mediante UI Automation: la cronología (<code>timeline</code>) es un documento
+con <code>TextPattern</code> y los grupos de mensajes siguen visibles en el
+árbol. La versión 2.0 usa primero ese árbol y deja la API local de OpenCode
+para los comandos extra y como cronología virtual de recurso.
+</p>
+
+<h2>Cómo funciona</h2>
+<ol>
+<li><strong>UIA con TextInfo (preferido)</strong> — obtiene un cursor de texto
+de la cronología <code>timeline</code>. Un cursor contraído en
+<code>POSITION_FIRST</code>/<code>POSITION_LAST</code> tiene texto vacío; el
+complemento lo copia y lo expande a <code>UNIT_LINE</code> antes de validarlo o
+hablarlo. Las flechas recorren las líneas del documento con la voz de NVDA,
+detectan el inicio y el final y, al final, buscan texto nuevo.
+<code>Espacio</code> busca el botón <code>trigger</code> (actividad
+expandible) bajo la línea actual, lo enfoca y envía el espacio.</li>
+<li><strong>Instantánea de los grupos UIA (recurso)</strong> — si TextInfo no
+devuelve texto o falla, se recogen los grupos visibles
+(<code>t-msg_*</code>, <code>th-msg_*</code>, <code>c-call-*</code>,
+<code>q-call-*</code>, <code>u-msg_*</code>, <code>tail-msg_*</code>) y sus
+elementos legibles. Las flechas recorren esos elementos; al final se programa
+una actualización diferida con desplazamiento. <code>Alt+2</code> desplaza
+hasta el final y elige el texto legible más reciente, nunca el botón «Copiar
+respuesta».</li>
+<li><strong>Cronología virtual mediante la API (último recurso)</strong> — si
+no hay cronología UIA, texto ni elementos visibles, la conversación se carga
+en segundo plano desde el servidor local de OpenCode. La navegación pasa a ser
+por elementos (preguntas, razonamiento, herramientas, respuestas, errores,
+notas) y se actualiza cada 1,5 s. Al final de la cronología y con OpenCode en
+primer plano, los elementos nuevos se anuncian; si estás leyendo contenido
+antiguo, la posición se conserva y los elementos nuevos se cuentan. La sesión
+usada es la visible en la ventana o la elegida con <code>Alt+6</code>; nunca se
+selecciona en silencio la primera sesión de la lista.</li>
+</ol>
+
+<h2>Comandos</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Tecla</th><th>Acción</th></tr>
+<tr><td>Alt+1</td><td>Entra en la cronología UIA en el primer elemento (o recurre a la API).</td></tr>
+<tr><td>Alt+2</td><td>Va a la respuesta o texto más reciente de la cronología.</td></tr>
+<tr><td>Alt+3</td><td>Sale de la navegación y enfoca el campo de escritura de OpenCode.</td></tr>
+<tr><td>Alt+4</td><td>Abre un diálogo accesible para escribir y enviar un mensaje; después sigue la respuesta.</td></tr>
+<tr><td>Alt+5</td><td>Anuncia el estado de la sesión: agente, modelo, trabajando o en espera, tokens, coste, versión y permisos pendientes.</td></tr>
+<tr><td>Alt+6</td><td>Lista las sesiones recientes y permite enfocar una de ellas en la lista de pestañas.</td></tr>
+<tr><td>Alt+C</td><td>Con la navegación activa, copia la línea o el elemento actual. Con la navegación inactiva, copia la última respuesta del asistente mediante la API.</td></tr>
+<tr><td>Flecha abajo / Flecha arriba</td><td>Recorre las líneas de la cronología UIA, los elementos de la instantánea o los elementos de la cronología API.</td></tr>
+<tr><td>Home / End</td><td>Va al primer y al último elemento o línea.</td></tr>
+<tr><td>Enter</td><td>Lee el texto completo del elemento o de la línea actual en una ventana navegable si es largo.</td></tr>
+<tr><td>Espacio</td><td>En la cronología UIA, expande la actividad bajo la línea actual. En la API, lee los detalles del elemento (argumentos y resultado de herramientas).</td></tr>
+<tr><td>Escape</td><td>Termina la navegación de la cronología y devuelve las flechas a la aplicación.</td></tr>
+<tr><td>NVDA+Ctrl+F12</td><td>Crea un archivo de diagnóstico UIA y API en <code>Descargas\opencode nvda\diagnostico.txt</code>.</td></tr>
+</table>
+<p>
+Las flechas, <code>Home</code>, <code>End</code>, <code>Espacio</code>,
+<code>Enter</code> y <code>Escape</code> solo se interceptan durante la
+navegación; fuera de ella pasan a la aplicación.
+</p>
+
+<h2>Limitaciones conocidas</h2>
+<ul>
+<li>El campo de escritura puede seguir sin exponerse como texto editable a los
+lectores de pantalla. <code>Alt+3</code> lo enfoca para que puedas escribir,
+pero NVDA puede no leer lo que escribes; <code>Alt+4</code> es la alternativa
+accesible para enviar mensajes.</li>
+<li>La API del servidor local devuelve como máximo 200 mensajes por petición.
+Las conversaciones muy grandes se leen en páginas sucesivas, hasta 2000
+mensajes.</li>
+<li>Solo se leen texto, razonamiento y herramientas. Los archivos adjuntos de
+imagen y ficheros no se describen.</li>
+<li>La estructura UIA (<code>timeline</code>, <code>t-msg_*</code>,
+<code>prompt</code>) es interna de la aplicación y puede cambiar entre
+versiones; en ese caso el complemento recurre a la instantánea o a la API.</li>
+<li>Probado con OpenCode Desktop 2.6.3 y NVDA 2026.3.2. Otras versiones pueden
+necesitar ajustes.</li>
+</ul>
+
+<h2>Privacidad y seguridad</h2>
+<p>
+El complemento se comunica solo con <code>127.0.0.1</code> (tu ordenador),
+usando la contraseña que el propio OpenCode guarda en el perfil del usuario.
+Ningún dato se envía a Internet.
+</p>
+
+<h2>Licencia</h2>
+<p>
+GPL-2.0-or-later. Autoría original de las versiones 1.x: Jorge Amaral.
+La versión 2.0 es una reescritura de la capa de accesibilidad asistida por IA.
+</p>
+</body>
+</html>

@@ -1,20 +1,134 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>OpenCode NVDA 1.19</title></head><body>
-<h1>OpenCode NVDA 1.19</h1><p>An experimental NVDA add-on that improves keyboard navigation and reading of the OpenCode Desktop conversation timeline.</p>
-<h2>Commands</h2><ul>
-<li><strong>Alt+1:</strong> enters the timeline and starts at the first currently visible item.</li>
-<li><strong>Alt+2:</strong> scrolls the timeline to the latest response and places keyboard focus on the “Copy response” button, at the end of the response and before the input field.</li>
-<li><strong>Alt+3:</strong> moves focus to the OpenCode input field.</li>
-<li><strong>Down arrow:</strong> moves to the next timeline item.</li><li><strong>Up arrow:</strong> moves to the previous item. When needed, it can load earlier content.</li>
-<li><strong>Space:</strong> activates the selected activity button, allowing the activity to be expanded or collapsed.</li>
-<li><strong>Shift+Tab:</strong> is not intercepted by the add-on; normal NVDA and OpenCode behaviour is preserved.</li>
-<li><strong>NVDA+Ctrl+F12:</strong> creates a diagnostic file in the “Downloads\opencode nvda” folder.</li></ul>
-<h2>Using the add-on</h2><p>Press Alt+1 to start reading. Use the up and down arrows to move through the items. Press Alt+2 to jump to the end of the latest response. Press Alt+3 to return to the input field.</p>
-<p>When focus is in the input field, the arrow keys retain their normal OpenCode behaviour, including prompt history navigation. The add-on should not override this behaviour.</p>
-<h2>Refreshing ongoing activity</h2><p>When you reach the last currently available item and press Down again, the add-on refreshes the timeline to look for new steps and results from the ongoing activity. This refresh is requested only at the end of the sequence; it does not use periodic polling or perform a heavy scan on every key press.</p>
-<h2>Notes and limitations</h2><p>The add-on is designed for OpenCode Desktop and uses the UI Automation accessibility tree exposed by the application. The timeline structure may change between OpenCode releases, so behaviour should be checked after major updates.</p>
-<p>The add-on maintains a sequence of discovered items and refreshes it when the user reaches the end and continues navigating. Automatic detection of new responses while timeline navigation is idle is not guaranteed in this version.</p>
-<p>This release is experimental. The source code has been checked for compilation and the package for archive integrity, but these checks do not replace testing with different OpenCode and NVDA versions.</p>
-<h2>Diagnostics and support</h2><p>If navigation stops working, reproduce the issue and press NVDA+Ctrl+F12. The diagnostic file is saved in “Downloads\opencode nvda” and may help identify changes in the accessibility tree.</p><p>Author: Jorge Amaral.</p>
-<h2>License</h2><p>Version 1.18 and later are distributed under the GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later). Original author: Jorge Amaral. Modified versions must retain copyright and license notices, identify changes, and comply with the GPL. Version 1.17 and earlier were released under MIT.</p>
-</body></html>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>OpenCode NVDA 2.2.0</title>
+</head>
+<body>
+<h1>OpenCode NVDA 2.2.0 — accessible timeline for OpenCode Desktop</h1>
+
+<h2>What changed in this version</h2>
+<p>
+Version 2.2.0 fixes navigation through inline buttons embedded in the timeline
+text, such as "Raciocínio 16s", "Compactada" or "Executou 5 comandos". These
+buttons are now announced with their name, role and state and can be expanded or
+collapsed with <code>Space</code> (or <code>Enter</code>) without moving the
+logical focus away from the timeline. Arrow keys keep moving through the text
+normally and pass over buttons found at the start, middle or end of lines.
+Version 2.2.0 preserves the UIA navigation, the visible-group snapshot and the
+local API virtual timeline already present in 2.1.1, and adds messages localised
+in Portuguese (pt_PT), English (en) and Spanish (es).
+</p>
+<p>
+The initial 2.0.0 release had a shortcut bug: <code>__gestures</code> used values
+such as <code>"script_timelineStart"</code>, but NVDA always prepends the
+<code>script_</code> prefix, so it looked for a nonexistent method. The values
+are now plain names (<code>"timelineStart"</code>, …) and the package validator
+rejects any value starting with <code>script_</code>.
+</p>
+
+<h2>How it works</h2>
+<ol>
+<li><strong>UIA with TextInfo (preferred)</strong> — gets a text cursor on the
+<code>timeline</code> document and expands it to <code>UNIT_LINE</code> before
+validating or speaking each line. Arrow keys move through lines using NVDA
+speech. Inline buttons compatible with <code>ExpandCollapsePattern</code> are
+discovered in a bounded way and cached (there is no tree search on every
+keystroke). Their position is compared with the current line bounding rectangles
+so they are inserted in reading order, including between lines or in the middle
+of a visual row. When the cursor reaches a button, NVDA announces something like
+"Reasoning, 16 seconds, button, collapsed". <code>Space</code> or
+<code>Enter</code> toggles the button directly through the UIA pattern, without
+moving real focus or opening another window; the updated state is announced. The
+next Down arrow immediately reads the first newly revealed paragraph, arrows
+traverse that content and then the following text, and returning to the button
+allows collapsing it. On plain text, <code>Space</code> keeps the compatibility
+behaviour of activating a <code>trigger</code> button under the current line,
+if one exists, and does nothing otherwise.</li>
+<li><strong>UIA group snapshot (fallback)</strong> — if TextInfo returns no
+text or fails, the add-on collects the visible groups (<code>t-msg_*</code>,
+<code>th-msg_*</code>, <code>c-call-*</code>, <code>q-call-*</code>,
+<code>u-msg_*</code>, <code>tail-msg_*</code>) and their readable elements.
+Arrow keys move through those items; at the end a deferred refresh with
+scrolling is scheduled. In this mode, <code>Space</code> on a
+<code>trigger</code> keeps the previous behaviour (focus it and send Space).
+<code>Alt+2</code> scrolls to the end and picks the latest readable text, never
+the "Copy response" button.</li>
+<li><strong>API virtual timeline (last resort)</strong> — if there is no UIA
+timeline, text or visible items, the conversation is loaded in the background
+from the local OpenCode server. Navigation then moves through items (questions,
+reasoning, tools, answers, errors, notes) and refreshes every 1.5 s. When at
+the end and the OpenCode window is in the foreground, new items are announced;
+when reading older content, the position is preserved and new items are
+counted. The session used is the one visible in the window or chosen with
+<code>Alt+6</code>; the first session in the list is never silently selected.</li>
+</ol>
+
+<h2>Commands</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td>Alt+1</td><td>Enters the UIA timeline at the first item (or falls back to the API timeline). If a button precedes the first text line, the logical cursor starts on that button.</td></tr>
+<tr><td>Alt+2</td><td>Goes to the latest answer or text in the timeline.</td></tr>
+<tr><td>Alt+3</td><td>Leaves the timeline navigation and focuses the OpenCode prompt field.</td></tr>
+<tr><td>Alt+4</td><td>Opens an accessible dialog to type and send a message, then follows the response.</td></tr>
+<tr><td>Alt+5</td><td>Reports session status: agent, model, working or idle, tokens, cost, version and pending permissions.</td></tr>
+<tr><td>Alt+6</td><td>Lists recent sessions and lets you focus one in the tab list.</td></tr>
+<tr><td>Alt+C</td><td>While navigating, copies the current line or inline button. When navigation is inactive, copies the latest assistant answer via the API.</td></tr>
+<tr><td>Down / Up arrow</td><td>Moves through UIA timeline lines, inline buttons and expanded content, snapshot items or API timeline items.</td></tr>
+<tr><td>Home / End</td><td>Jumps to the first or last item/line.</td></tr>
+<tr><td>Enter</td><td>On an inline button, expands or collapses it. Otherwise reads the full text of the current item or line in a browseable window if long.</td></tr>
+<tr><td>Space</td><td>In the UIA timeline, on a compatible inline button, expands or collapses it through <code>ExpandCollapsePattern</code> and announces the new state. On plain text it keeps activating a <code>trigger</code> under the current line, if present. In API mode, reads item details (tool arguments and output).</td></tr>
+<tr><td>Escape</td><td>Ends timeline navigation and returns the arrow keys to the application.</td></tr>
+<tr><td>NVDA+Ctrl+F12</td><td>Writes a UIA and API diagnostic file to <code>Downloads\opencode nvda\diagnostico.txt</code>.</td></tr>
+</table>
+<p>
+Arrows, <code>Home</code>, <code>End</code>, <code>Space</code>,
+<code>Enter</code> and <code>Escape</code> are only intercepted during
+navigation; otherwise they pass through to the application. The prompt box,
+message history and <code>Shift+Tab</code> are not intercepted.
+</p>
+
+<h2>Languages</h2>
+<p>
+New inline-button messages — role, states "collapsed", "expanded", "partially
+expanded", "not expandable", names such as "Reasoning" and error warnings — are
+available in <code>pt_PT</code>, <code>en</code> and <code>es</code>, chosen
+from the NVDA interface language. Portuguese is the default language.
+</p>
+
+<h2>Known limitations</h2>
+<ul>
+<li>Only elements compatible with <code>ExpandCollapsePattern</code> that have
+valid UIA geometry are recognised as inline buttons. Buttons without that
+pattern remain ignored by text navigation; if geometry is unavailable, arrows
+keep native line navigation.</li>
+<li>The prompt field may still not be exposed as editable text to screen
+readers. <code>Alt+3</code> focuses it so you can type, but NVDA may not read
+what you type; <code>Alt+4</code> is the accessible alternative for sending
+messages.</li>
+<li>The local API returns at most 200 messages per request. Very large
+conversations are read in successive pages, up to 2000 messages.</li>
+<li>Only text, reasoning and tools are read. Image and file attachments are
+not described.</li>
+<li>The UIA structure (<code>timeline</code>, <code>t-msg_*</code>,
+<code>prompt</code>) is internal to the application and may change between
+versions; in that case the add-on falls back to the snapshot or the API.</li>
+<li>Structure observed with OpenCode Desktop 2.6.3 and NVDA 2026.3.2. Other
+versions may need adjustments.</li>
+</ul>
+
+<h2>Privacy and security</h2>
+<p>
+The add-on communicates only with <code>127.0.0.1</code> (your computer),
+using the password OpenCode itself stores in the user profile. No data is sent
+to the Internet.
+</p>
+
+<h2>License</h2>
+<p>
+GPL-2.0-or-later. Original authorship of the 1.x versions: Jorge Amaral.
+The 2.x versions are an AI-assisted rewrite of the accessibility layer.
+</p>
+</body>
+</html>

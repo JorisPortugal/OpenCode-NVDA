@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>OpenCode NVDA 2.0</title>
+</head>
+<body>
+<h1>OpenCode NVDA 2.0 — accessible timeline for OpenCode Desktop</h1>
+
+<h2>The problem with the initial 2.0.0 release</h2>
+<p>
+The shortcuts declared in <code>__gestures</code> used values such as
+<code>"script_timelineStart"</code>. NVDA always prepends the
+<code>script_</code> prefix to each gesture value, so it looked for
+<code>script_script_timelineStart</code>, which does not exist. The shortcuts
+were registered but did nothing. The values are now plain action names
+(<code>"timelineStart"</code>, <code>"timelineEnd"</code>, …), and the package
+validator rejects any value starting with <code>script_</code>.
+</p>
+<p>
+Contrary to earlier assumptions, OpenCode Desktop 2.x does expose the
+conversation through UI Automation: the timeline (<code>timeline</code>) is a
+document with <code>TextPattern</code>, and message groups remain visible in
+the tree. Version 2.0 now uses that tree first and keeps the local OpenCode API
+for the extra commands and as a virtual fallback timeline.
+</p>
+
+<h2>How it works</h2>
+<ol>
+<li><strong>UIA with TextInfo (preferred)</strong> — gets a text cursor on the
+<code>timeline</code> document. A collapsed cursor at
+<code>POSITION_FIRST</code>/<code>POSITION_LAST</code> has empty text, so the
+add-on copies and expands it to <code>UNIT_LINE</code> before validating or
+speaking it. Arrow keys move through the document lines using NVDA speech,
+detect the start and end, and look for new content at the end.
+<code>Space</code> locates the <code>trigger</code> button (expandable
+activity) under the current line, focuses it and sends Space.</li>
+<li><strong>UIA group snapshot (fallback)</strong> — if TextInfo returns no
+text or fails, the add-on collects the visible groups (<code>t-msg_*</code>,
+<code>th-msg_*</code>, <code>c-call-*</code>, <code>q-call-*</code>,
+<code>u-msg_*</code>, <code>tail-msg_*</code>) and their readable elements.
+Arrow keys move through those items; at the end a deferred refresh with
+scrolling is scheduled. <code>Alt+2</code> scrolls to the end and picks the
+latest readable text, never the "Copy response" button.</li>
+<li><strong>API virtual timeline (last resort)</strong> — if there is no UIA
+timeline, text or visible items, the conversation is loaded in the background
+from the local OpenCode server. Navigation then moves through items (questions,
+reasoning, tools, answers, errors, notes) and refreshes every 1.5 s. When at
+the end and the OpenCode window is in the foreground, new items are announced;
+when reading older content, the position is preserved and new items are
+counted. The session used is the one visible in the window or chosen with
+<code>Alt+6</code>; the first session in the list is never silently
+selected.</li>
+</ol>
+
+<h2>Commands</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td>Alt+1</td><td>Enters the UIA timeline at the first item (or falls back to the API timeline).</td></tr>
+<tr><td>Alt+2</td><td>Goes to the latest answer or text in the timeline.</td></tr>
+<tr><td>Alt+3</td><td>Leaves the timeline navigation and focuses the OpenCode prompt field.</td></tr>
+<tr><td>Alt+4</td><td>Opens an accessible dialog to type and send a message, then follows the response.</td></tr>
+<tr><td>Alt+5</td><td>Reports session status: agent, model, working or idle, tokens, cost, version and pending permissions.</td></tr>
+<tr><td>Alt+6</td><td>Lists recent sessions and lets you focus one in the tab list.</td></tr>
+<tr><td>Alt+C</td><td>While navigating, copies the current line or item. When navigation is inactive, copies the latest assistant answer via the API.</td></tr>
+<tr><td>Down / Up arrow</td><td>Moves through UIA timeline lines, snapshot items or API timeline items.</td></tr>
+<tr><td>Home / End</td><td>Jumps to the first or last item/line.</td></tr>
+<tr><td>Enter</td><td>Reads the full text of the current item or line in a browseable window if long.</td></tr>
+<tr><td>Space</td><td>In the UIA timeline, expands the activity under the current line. In API mode, reads item details (tool arguments and output).</td></tr>
+<tr><td>Escape</td><td>Ends timeline navigation and returns the arrow keys to the application.</td></tr>
+<tr><td>NVDA+Ctrl+F12</td><td>Writes a UIA and API diagnostic file to <code>Downloads\opencode nvda\diagnostico.txt</code>.</td></tr>
+</table>
+<p>
+Arrows, <code>Home</code>, <code>End</code>, <code>Space</code>,
+<code>Enter</code> and <code>Escape</code> are only intercepted during
+navigation; otherwise they pass through to the application.
+</p>
+
+<h2>Known limitations</h2>
+<ul>
+<li>The prompt field may still not be exposed as editable text to screen
+readers. <code>Alt+3</code> focuses it so you can type, but NVDA may not read
+what you type; <code>Alt+4</code> is the accessible alternative for sending
+messages.</li>
+<li>The local API returns at most 200 messages per request. Very large
+conversations are read in successive pages, up to 2000 messages.</li>
+<li>Only text, reasoning and tools are read. Image and file attachments are
+not described.</li>
+<li>The UIA structure (<code>timeline</code>, <code>t-msg_*</code>,
+<code>prompt</code>) is internal to the application and may change between
+versions; in that case the add-on falls back to the snapshot or the API.</li>
+<li>Tested with OpenCode Desktop 2.6.3 and NVDA 2026.3.2. Other versions may
+need adjustments.</li>
+</ul>
+
+<h2>Privacy and security</h2>
+<p>
+The add-on communicates only with <code>127.0.0.1</code> (your computer),
+using the password OpenCode itself stores in the user profile. No data is sent
+to the Internet.
+</p>
+
+<h2>License</h2>
+<p>
+GPL-2.0-or-later. Original authorship of the 1.x versions: Jorge Amaral.
+Version 2.0 is an AI-assisted rewrite of the accessibility layer.
+</p>
+</body>
+</html>
